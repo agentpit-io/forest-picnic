@@ -1,0 +1,6 @@
+# 独立 sidecar 环境与运行产物，不进仓库
+.venv/
+__pycache__/
+*.pyc
+logs/
+models/*.task

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Modified for forest-picnic, 2026-12-10. Based on linker-bot/dexterous-hand-rps (Apache-2.0). -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>和团团猜拳</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- 本地 TensorFlow.js 与 MediaPipe Hands，不依赖外网 -->
+    <script src="libs/tensorflow/4.2.0/tf.min.js"></script>
+    <script src="libs/mediapipe/hands.js"></script>
+    <script src="libs/mediapipe/drawing_utils.js"></script>
+    <script src="libs/mediapipe/camera_utils.js"></script>
+</head>
+<body>
+    <div id="stage">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="output-canvas"></canvas>
+        <div id="soft-bg"></div>
+
+        <div id="round-dots" aria-hidden="true"></div>
+
+        <div id="overlay">
+            <div id="big-text">和团团猜拳</div>
+            <div id="sub-text">把手举到镜头前，我们一起玩</div>
+        </div>
+
+        <div id="reveal" class="hidden">
+            <div class="player-card">
+                <div class="player-name">你</div>
+                <div class="player-gesture" id="child-gesture">✊</div>
+            </div>
+            <div class="versus">对</div>
+            <div class="player-card robot">
+                <div class="player-name">团团</div>
+                <div class="player-gesture" id="robot-gesture">✋</div>
+            </div>
+        </div>
+
+        <div id="status">正在准备摄像头…</div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

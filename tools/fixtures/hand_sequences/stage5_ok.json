@@ -1,0 +1,13 @@
+{
+  "name": "stage5_ok",
+  "mode": "per-frame",
+  "frames": [
+    {"repeat": 3, "hands": []},
+    {"repeat": 10, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "ok",
+       "gesture_confidence": 0.90, "open_palm": false, "fist": false,
+       "palm_center": [0.50, 0.55], "palm_size": 0.095}
+    ]},
+    {"repeat": 3, "hands": []}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "stage2_place",
+  "mode": "per-frame",
+  "frames": [
+    {"repeat": 4, "hands": []},
+    {"repeat": 4, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "fist",
+       "gesture_confidence": 0.82, "open_palm": false, "fist": true,
+       "palm_center": [0.42, 0.62], "palm_size": 0.095}
+    ]},
+    {"repeat": 6, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "open_palm",
+       "gesture_confidence": 0.88, "open_palm": true, "fist": false,
+       "palm_center": [0.44, 0.63], "palm_size": 0.090}
+    ]},
+    {"repeat": 4, "hands": []}
+  ]
+}

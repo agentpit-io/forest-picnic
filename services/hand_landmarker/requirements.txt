@@ -1,0 +1,15 @@
+# MediaPipe Hand Landmarker sidecar 依赖
+# 本目录使用独立 .venv，不要装进游戏主 .venv：
+#   mediapipe 0.10.21 要求 numpy<2，游戏主环境是 numpy 2.x + opencv 5.x，混装会互相覆盖。
+#
+# mediapipe 用 --no-deps 单独安装（见 install.sh），因为它的间接依赖 sentencepiece
+# 在 Intel Mac + Python 3.12 上没有预编译轮子、源码编译失败；视觉任务不需要它。
+# 下面只列视觉任务真正需要的最小依赖。
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+protobuf>=4.25,<5
+absl-py>=2.1
+attrs>=23
+flatbuffers>=23
+matplotlib>=3.8          # mediapipe 顶层 __init__ 会 import solutions.drawing_utils
+websockets>=13,<18

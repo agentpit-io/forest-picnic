@@ -1,0 +1,267 @@
+# 《森林小伙伴的彩虹野餐》六阶段配置（阶段三~六 + 通用多模态）
+# 密钥只从环境变量读取（XFYUN_* / ONEAPI_API_KEY），不要写进本文件或日志。
+# config_stage2.yaml 保持兼容：app_stage2.py 仍可独立运行。
+
+app:
+  title: "森林小伙伴 · 彩虹野餐"
+  fullscreen: false
+
+parent_mode:
+  # 家长/老师开关：默认值都偏保守；关闭后自动回退图卡/屏幕互动。
+  vision_enabled: true        # 摄像头动作识别总开关（仍需 camera.enabled）
+  hand_hints_enabled: true    # 手部提示（MediaPipe 关键点）已由家长开启
+  hand_enabled: true          # 机械手动作总开关
+  touch_enabled: false        # 实体触摸掌面需实机安全验证后才可打开
+  asr_enabled: true           # 按键说话（默认不持续监听）
+  tts_enabled: true
+  reduce_motion: false
+  allow_adult_notes: true     # 成人可自愿写观察备注，不自动生成诊断
+
+stage2:
+  transition_ms: 2600
+  asr_retry_ms: 2600
+  hand_cue_ms: 600
+  pointing_enabled: true      # 选择后 H02/H04 指向道具区域
+  success_applause_ms: 5000
+  highfive_hold_ms: 5000
+  vision:
+    enabled: true
+    interval_ms: 3000
+    roi: [0.05, 0.20, 0.90, 0.75]
+    high_confidence: 0.80
+    medium_confidence: 0.50
+    cooldown_ms: 8000
+    max_tokens: 120
+
+stage3:
+  transition_ms: 2600
+  asr_retry_ms: 2600
+  hand_cue_ms: 600
+  explore_ms: 45000           # 自由探索一段时间后也可推进
+  # 森林地图/桌面动作识别：目标类别 + 左/中/右区域 + 托盘 ROI
+  vision_actions:
+    enabled: true
+    interval_ms: 2500
+    roi: [0.05, 0.28, 0.90, 0.62]
+    camera_index: 0
+    high_confidence: 0.80
+    medium_confidence: 0.50
+    debounce_hits: 2          # 连续 2 次同结果才改变状态
+    conflict_window_s: 6.0
+    max_tokens: 100
+
+stage4:
+  intro_ms: 1400
+  tt_turn_ms: 1600            # 团团先放一角后自动轮到孩子
+  placed_ms: 2200
+  transition_ms: 2600
+  asr_retry_ms: 2600
+  hand_cue_ms: 600
+  # 只确认“物件从待放区移动到野餐布 ROI”，不推断是谁放的
+  vision_actions:
+    enabled: true
+    interval_ms: 2500
+    roi: [0.08, 0.28, 0.84, 0.58]
+    camera_index: 0
+    high_confidence: 0.80
+    medium_confidence: 0.50
+    debounce_hits: 2
+    conflict_window_s: 6.0
+    max_tokens: 100
+
+stage5:
+  done_ms: 2400
+  transition_ms: 2600
+  asr_retry_ms: 2600
+  hand_cue_ms: 600
+  highfive_hold_ms: 5000
+  # 本阶段不做情绪识别；视觉只保留可选的机械手安全区检测（默认关）
+  vision_actions:
+    enabled: false
+    interval_ms: 0
+
+stage6:
+  summary_ms: 1800
+  summary_hold_ms: 2200
+  scene_ms: 3600
+  asr_retry_ms: 2600
+  hand_cue_ms: 600
+  # 本阶段默认不持续开摄像头；如成人主动触发才取一帧，不保存
+  vision_actions:
+    enabled: false
+    interval_ms: 0
+
+# 奖励手势：只在“有意义的参与”节点触发，同一阶段最多一次。
+reward_gestures:
+  enabled: true
+  pool: ["H10", "H11", "H07"]   # OK / 竖大拇指 / 小幅庆祝
+  seed: 20261209                # 固定 seed 可复现；设为 null 则每次不同
+  max_per_stage: 1
+  avoid_repeat: true
+  stage2_pool: ["H10"]          # 阶段二保持确定性，兼容既有验收
+
+hand:
+  enabled: true
+  required: false
+  url: "ws://127.0.0.1:8765/hand"
+  timeout_s: 1.0
+  action_timeout_s: 2.0
+  busy_retry_gap_ms: 250
+  # 每关开始前的真实动作自检：连上桥接 → 挥手 → 回休息位，
+  # 三步都拿到手部回执才允许开局；不通过就提示拔电源重插再测。
+  self_check:
+    enabled: true
+    action_timeout_s: 6.0
+  # 桥接可通过 health/supported_actions 上报；未上报时按配置池尝试，
+  # 失败只记录 hand_unavailable，不伪造动作。
+  supported_actions: []
+
+voice:
+  enabled: true
+  mode: "auto"                 # auto / silent
+  app_id: ""
+  api_key: ""
+  api_secret: ""
+  vcn: "xiaoqi"
+  fallback_vcn: "xiaoyan"
+  speed: 45
+  pitch: 48
+  volume: 50
+  playback_volume: 0.25
+  system_voice: "Tingting"
+  system_rate: 150
+  cache_dir: "voice_cache"
+  assets_dir: "assets/audio"
+  timeout_s: 10
+
+# 按键说话：阶段三~六词表见 core/prompts_stage3.py ~ prompts_stage6.py。
+voice_input:
+  enabled: true
+  app_id: ""
+  api_key: ""
+  api_secret: ""
+  timeout_s: 8
+  max_record_s: 6.0
+  high_confidence: 0.80
+  medium_confidence: 0.50
+
+logging:
+  path: "logs/events_full.jsonl"
+  progress_path: "logs/progress_full.json"
+  echo: false
+  max_view_lines: 300
+
+ui:
+  reduce_motion: false
+
+camera:
+  enabled: true                # 与各阶段 vision_actions.enabled 同时为真才识别
+  index: 0
+
+safety:
+  enabled: true
+  zone: "hand_safe_zone"       # 儿童手进入安全区立即暂停机械手
+
+
+# 本地手部关键点（可选）：默认关闭；关闭时六阶段行为与现在完全一致。
+# 有效启用 = camera.enabled AND parent_mode.hand_hints_enabled
+#            AND hand_vision.enabled AND stage_enabled[当前阶段]
+hand_vision:
+  enabled: true
+  url: "ws://127.0.0.1:8766/hand"
+  timeout_s: 0.8
+  sample_hz: 8
+  low_power_hz: 4
+  frame_max_side: 960
+  jpeg_quality: 80
+  max_frame_age_ms: 300
+  stage_enabled: {1: true, 2: true, 3: true, 4: true, 5: true, 6: false}
+  stage_hz: {1: 8, 2: 5, 3: 8, 4: 8, 5: 5, 6: 5}
+  rules:
+    min_hand_score: 0.60
+    min_action_score: 0.70
+    min_gesture_confidence: 0.60
+    point_confidence: 0.65
+    ok_confidence: 0.65
+    basket_roi: [0.08, 0.30, 0.84, 0.62]
+
+# ---------------------------------------------------------------------------
+# 每关完成后的奖励小游戏 G01「猜拳大挑战」
+# 关闭 enabled 时六阶段流程与旧版完全一致（过关直接进下一关/回目录）。
+# 触摸三张大按钮永远可用；摄像头/手部服务不可用时自动走触摸模式。
+# robot_gesture_pool 默认只出 ROCK/PAPER：机械手能真实表达石头（H08 收拳）
+# 和布（H05 张掌），剪刀没有对应动作，所以默认不让机器人出剪刀，保证屏幕、
+# 语音、机械手三者一致。若要允许机器出剪刀，把它加进池子；此时只做共同
+# 亮牌动作并记 g01_hand_unavailable(no_scissors_action)，不会声称摆了剪刀。
+reward_games:
+  # 击掌游戏：每关完成后点「游戏奖励」默认进这里。
+  # 先做一次真实手部检测，再招手邀请；10 秒没人碰就回退到点图片。
+  high_five:
+    enabled: true
+    invite_timeout_ms: 10000
+    applause_ms: 5000
+    applause_volume: 0.25
+  # 网页版灵巧手猜拳（linker-bot/dexterous-hand-rps 本地化）
+  web_rps:
+    enabled: true
+    rounds: 3
+    hand_url: "http://127.0.0.1:9099"
+  g01:
+    enabled: false
+    difficulty: "standard"          # gentle(1回合) / easy(2回合) / standard(3回合)
+    rounds: 3                       # 1–3；标准档默认 3
+    countdown_s: 3                  # 0 = 关闭倒计时，只显示“准备好了吗？”
+    capture_window_s: 12            # 每回合采集窗口；超时只说“我没看清”并可重试
+    result_hold_ms: 2600
+    intro_ms: 2000
+    demo_ms: 1800
+    ready_ms: 1200
+    end_hold_ms: 1800
+    # 多帧稳定：连续 N 帧 + 停留 dwell 才确认；单帧绝不让机械手动
+    stability_frames: 4
+    dwell_ms: 500
+    cooldown_ms: 800
+    min_confidence: 0.60
+    min_hand_score: 0.60
+    # 规则分类器几何阈值（归一化、与尺度/平移/轻微旋转无关）
+    extend_ratio: 1.15
+    fold_ratio: 1.02
+    min_scissors_spread: 0.35
+    palm_facing_min: 0.30
+    require_palm_facing: true
+    use_roi: true
+    roi: [0.10, 0.10, 0.80, 0.82]
+    aspect: 1.0                     # 16:9 摄像头可填 1.777
+    use_gesture_label: false        # 可选：与现有 fist/open_palm/victory 交叉校验
+    # 机器人出手池：默认只含机械手能表达的手势
+    robot_gesture_pool: ["ROCK", "PAPER"]
+    # 白名单动作映射；H08=安全归位/收拳，H05=张掌，H06=收回（剪刀的共用亮牌）
+    hand_actions:
+      ROCK: "H08"
+      PAPER: "H05"
+      SCISSORS: "H06"
+      celebrate: "H07"
+    voice: true
+    sound: true
+    seed: null                      # 固定整数可复现；null = 每次不同
+    # 三档难度：只调整回合数/倒计时/采集窗口/示范与提示量，不改评分、不扣奖励。
+    # 切换 difficulty 即可；若显式写入了与标准档不同的数值，则以显式数值为准。
+    difficulties:
+      gentle:
+        rounds: 1
+        countdown_s: 0
+        capture_window_s: 18
+        hint_level: "high"
+        demo_ms: 2400
+      easy:
+        rounds: 2
+        countdown_s: 0
+        capture_window_s: 15
+        hint_level: "high"
+        demo_ms: 2200
+      standard:
+        rounds: 3
+        countdown_s: 3
+        capture_window_s: 12
+        hint_level: "normal"
+        demo_ms: 1800

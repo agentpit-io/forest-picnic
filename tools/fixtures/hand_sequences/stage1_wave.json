@@ -1,0 +1,626 @@
+{
+  "name": "stage1_wave",
+  "mode": "per-frame",
+  "frames": [
+    {
+      "repeat": 3,
+      "hands": []
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.4,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "hands": [
+        {
+          "handedness": "Right",
+          "score": 0.96,
+          "gesture": "open_palm",
+          "gesture_confidence": 0.88,
+          "open_palm": true,
+          "fist": false,
+          "palm_center": [
+            0.6,
+            0.55
+          ],
+          "palm_size": 0.095
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "hands": []
+    }
+  ]
+}

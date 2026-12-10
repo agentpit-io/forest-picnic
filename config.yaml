@@ -1,0 +1,168 @@
+# 《森林小伙伴的彩虹野餐》阶段一配置
+# 密钥只从环境变量读取（XFYUN_APP_ID / XFYUN_API_KEY / XFYUN_API_SECRET），
+# 不要把密钥写进本文件或日志。
+
+app:
+  title: "森林小伙伴 · 彩虹野餐"
+  fullscreen: false
+
+# 阶段一节奏：都可由配置覆盖；演示时可临时调小
+stage1:
+  appear_ms: 2200          # 团团出现 + 自我介绍
+  response_hold_ms: 2500   # 点「你好」后的回应停留
+  highfive_hold_ms: 5000   # 击掌成功后掌声停留（5 秒）
+  highfive_retry_ms: 2600  # 击掌 10 秒没碰到后的回退提示停留
+  applause_asset: "assets/audio/applause_5s.wav"
+  applause_volume: 0.25    # 掌声低音量
+  hint_ms: 8000            # 邀请页无选择后的轻提示（每次会话一次）
+  help_ms: 3400            # 帮助台词说完回邀请
+  transition_ms: 2600      # 转场停留
+  asr_retry_ms: 2600       # 没听清提示停留
+  hand_cue_ms: 600         # 挥手前屏幕提示
+  hand_timeout_ms: 2000    # 单次动作超时（桥接端配合）
+  rest_silent: true        # 休息立即静音
+  stop_silent: true        # 停止立即静音
+
+hand:
+  enabled: true            # 连不上桥接也照常玩
+  required: false
+  url: "ws://127.0.0.1:8765/hand"
+  timeout_s: 1.0
+  action_timeout_s: 2.0
+  busy_retry_gap_ms: 250
+
+# 配音：讯飞在线合成 + 本地缓存；无凭据/无声卡时自动静默只显示字幕
+voice:
+  enabled: true
+  mode: "auto"             # auto / silent
+  app_id: ""
+  api_key: ""
+  api_secret: ""
+  vcn: "xiaoqi"            # 小琪；六阶段不换音色
+  fallback_vcn: "xiaoyan"
+  speed: 45
+  pitch: 48
+  volume: 50
+  playback_volume: 0.25    # 低刺激
+  system_voice: "Tingting"
+  system_rate: 150
+  cache_dir: "voice_cache"
+  assets_dir: "assets/audio"
+  timeout_s: 10
+
+# 按键说话：默认不持续监听；没有麦克风/凭据时图卡照常
+voice_input:
+  enabled: true
+  app_id: ""
+  api_key: ""
+  api_secret: ""
+  timeout_s: 8
+  max_record_s: 6.0
+  high_confidence: 0.80
+  medium_confidence: 0.50
+
+logging:
+  path: "logs/events.jsonl"
+  progress_path: "logs/progress.json"
+  echo: false
+  max_view_lines: 300
+
+# 低刺激开关（阶段一只做配置文件 + 环境变量）
+ui:
+  reduce_motion: false
+  reduced_cards: false     # true 时主图卡 4 → 2（你好/休息）
+
+# 摄像头：启动时探测并显示状态；阶段一不识别道具/人脸/情绪，不保存画面
+camera:
+  enabled: true
+  index: 0
+
+# 可选占位：手靠近机械手安全区时暂停动作；默认关闭
+safety:
+  enabled: false
+  zone: "hand_safe_zone"
+
+stage2:
+  stub: true
+
+# 本地手部关键点（可选）：默认全部关闭；四项同时为真才启用。
+# camera.enabled AND parent_mode.hand_hints_enabled AND hand_vision.enabled
+# AND hand_vision.stage_enabled[当前阶段]
+parent_mode:
+  hand_hints_enabled: true
+
+hand_vision:
+  enabled: true
+  url: "ws://127.0.0.1:8766/hand"
+  timeout_s: 0.8
+  sample_hz: 8
+  low_power_hz: 4
+  frame_max_side: 960
+  jpeg_quality: 80
+  max_frame_age_ms: 300
+  stage_enabled: {1: true, 2: true, 3: true, 4: true, 5: true, 6: false}
+  stage_hz: {1: 8, 2: 5, 3: 8, 4: 8, 5: 5, 6: 5}
+  rules:
+    min_hand_score: 0.60
+    min_action_score: 0.70
+    min_gesture_confidence: 0.60
+    point_confidence: 0.65
+    ok_confidence: 0.65
+    basket_roi: [0.08, 0.30, 0.84, 0.62]
+
+# 每关完成后的奖励小游戏 G01（阶段一独立运行默认不启用）。
+# 六阶段连续入口使用 config_full.yaml；这里保留同一份默认值，方便单文件部署。
+reward_games:
+  g01:
+    enabled: false
+    difficulty: "standard"
+    rounds: 3
+    countdown_s: 3
+    capture_window_s: 12
+    result_hold_ms: 2600
+    intro_ms: 2000
+    demo_ms: 1800
+    ready_ms: 1200
+    end_hold_ms: 1800
+    stability_frames: 4
+    dwell_ms: 500
+    cooldown_ms: 800
+    min_confidence: 0.60
+    min_hand_score: 0.60
+    extend_ratio: 1.15
+    fold_ratio: 1.02
+    min_scissors_spread: 0.35
+    palm_facing_min: 0.30
+    require_palm_facing: true
+    use_roi: true
+    roi: [0.10, 0.10, 0.80, 0.82]
+    aspect: 1.0
+    use_gesture_label: false
+    robot_gesture_pool: ["ROCK", "PAPER"]
+    hand_actions:
+      ROCK: "H08"
+      PAPER: "H05"
+      SCISSORS: "H06"
+      celebrate: "H07"
+    voice: true
+    sound: true
+    seed: null
+    difficulties:
+      gentle:
+        rounds: 1
+        countdown_s: 0
+        capture_window_s: 18
+        hint_level: "high"
+        demo_ms: 2400
+      easy:
+        rounds: 2
+        countdown_s: 0
+        capture_window_s: 15
+        hint_level: "high"
+        demo_ms: 2200
+      standard:
+        rounds: 3
+        countdown_s: 3
+        capture_window_s: 12
+        hint_level: "normal"
+        demo_ms: 1800

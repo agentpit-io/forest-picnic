@@ -1,0 +1,111 @@
+# 《森林小伙伴的彩虹野餐》第二幕配置：野餐篮里放什么
+# 密钥只从环境变量读取（XFYUN_* / ONEAPI_API_KEY），不要写进本文件或日志。
+
+app:
+  title: "森林小伙伴 · 彩虹野餐 · 第二幕"
+  fullscreen: false
+
+stage2:
+  stub: false
+  transition_ms: 2600      # 「篮子准备好了…」停留后进入阶段三占位
+  asr_retry_ms: 2600       # 没听清提示停留，之后回到图卡
+  hand_cue_ms: 600         # H05/H09/H10/H11 动作前的屏幕提示
+  hand_timeout_ms: 2000    # 单次动作超时（桥接端配合）
+  # 第一件道具成功：低音量掌声；第二件道具击掌成功也复用这段音频。
+  applause_asset: "assets/audio/applause_5s.wav"
+  applause_volume: 0.25
+  success_applause_ms: 5000
+  highfive_hold_ms: 5000
+  rest_silent: true
+  stop_silent: true
+
+  # 第二幕主路径：孩子把真实玩具/道具放进篮子，摄像头识别后给反馈。
+  # 需要环境变量 ONEAPI_API_KEY 与可用摄像头；无凭据/无摄像头会静默停用，
+  # 孩子仍可用「先不放」继续。识别结果返回简短中文名词（小汽车/玩偶/
+  # 积木/手机/鼠标/矿泉水/水杯…），不写死类别，也不判断人物或情绪。
+  vision:
+    enabled: true
+    interval_ms: 3000
+    roi: [0.05, 0.20, 0.90, 0.75]   # 归一化 x/y/w/h：几乎整张桌面；物品可完整入框
+    high_confidence: 0.80
+    medium_confidence: 0.50
+    cooldown_ms: 8000
+    max_tokens: 120
+
+hand:
+  enabled: true            # 连不上桥接也照常玩
+  required: false
+  url: "ws://127.0.0.1:8765/hand"
+  timeout_s: 1.0
+  action_timeout_s: 2.0
+  busy_retry_gap_ms: 250
+
+# 配音与阶段一共用同一套固定声线
+voice:
+  enabled: true
+  mode: "auto"             # auto / silent
+  app_id: ""
+  api_key: ""
+  api_secret: ""
+  vcn: "xiaoqi"
+  fallback_vcn: "xiaoyan"
+  speed: 45
+  pitch: 48
+  volume: 50
+  playback_volume: 0.25
+  system_voice: "Tingting"
+  system_rate: 150
+  cache_dir: "voice_cache"
+  assets_dir: "assets/audio"
+  timeout_s: 10
+
+# 按键说话：词表在 core/prompts_stage2.py（苹果/香蕉/不要/帮帮我/休息/停止/够了…）
+voice_input:
+  enabled: true
+  app_id: ""
+  api_key: ""
+  api_secret: ""
+  timeout_s: 8
+  max_record_s: 6.0
+  high_confidence: 0.80
+  medium_confidence: 0.50
+
+logging:
+  path: "logs/events_stage2.jsonl"
+  progress_path: "logs/progress_stage2.json"
+  echo: false
+  max_view_lines: 300
+
+ui:
+  reduce_motion: false
+
+camera:
+  enabled: true            # 与 stage2.vision.enabled 同时为真才识别
+  index: 0
+
+safety:
+  enabled: false
+  zone: "hand_safe_zone"
+
+# 本地手部关键点（可选）：默认关闭；第二幕只用「手进篮子 → 触发看一眼」。
+parent_mode:
+  hand_hints_enabled: true
+
+hand_vision:
+  enabled: true
+  url: "ws://127.0.0.1:8766/hand"
+  timeout_s: 0.8
+  sample_hz: 8
+  low_power_hz: 4
+  frame_max_side: 960
+  jpeg_quality: 80
+  max_frame_age_ms: 300
+  stage_enabled: {1: true, 2: true, 3: true, 4: true, 5: true, 6: false}
+  stage_hz: {1: 8, 2: 5, 3: 8, 4: 8, 5: 5, 6: 5}
+  rules:
+    min_hand_score: 0.60
+    min_action_score: 0.70
+    min_gesture_confidence: 0.60
+    point_confidence: 0.65
+    ok_confidence: 0.65
+    basket_roi: [0.08, 0.30, 0.84, 0.62]

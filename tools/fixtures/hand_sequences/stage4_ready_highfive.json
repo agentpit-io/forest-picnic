@@ -1,0 +1,27 @@
+{
+  "name": "stage4_ready_highfive",
+  "mode": "per-frame",
+  "frames": [
+    {"repeat": 8, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "open_palm",
+       "gesture_confidence": 0.88, "open_palm": true, "fist": false,
+       "palm_center": [0.50, 0.55], "palm_size": 0.090}
+    ]},
+    {"repeat": 16, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "open_palm",
+       "gesture_confidence": 0.88, "open_palm": true, "fist": false,
+       "palm_center": [0.50, 0.55], "palm_size": 0.090}
+    ]},
+    {"repeat": 2, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "open_palm",
+       "gesture_confidence": 0.88, "open_palm": true, "fist": false,
+       "palm_center": [0.50, 0.55], "palm_size": 0.100}
+    ]},
+    {"repeat": 2, "hands": [
+      {"handedness": "Right", "score": 0.96, "gesture": "open_palm",
+       "gesture_confidence": 0.88, "open_palm": true, "fist": false,
+       "palm_center": [0.50, 0.55], "palm_size": 0.115}
+    ]},
+    {"repeat": 4, "hands": []}
+  ]
+}
