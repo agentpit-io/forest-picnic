@@ -247,6 +247,10 @@ DEFAULTS: Dict[str, Any] = {
             "invite_timeout_ms": 10000,   # 招手 10 秒没人碰就回退到点图片
             "applause_ms": 5000,
             "applause_volume": 0.25,
+            # 完成判定双通道：触觉或视觉任一成立即可。
+            "vision_enabled": True,
+            "vision_frames": 3,           # 连续命中帧数，防单帧误判
+            "vision_poll_ms": 250,
         },
         "g01": {
             "enabled": False,

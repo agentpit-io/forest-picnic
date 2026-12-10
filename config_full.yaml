@@ -201,6 +201,10 @@ reward_games:
     invite_timeout_ms: 10000
     applause_ms: 5000
     applause_volume: 0.25
+    # 完成判定双通道：掌上触觉或摄像头，任一成立即完成。
+    vision_enabled: true          # 摄像头看到张开的手/手明显靠近也算
+    vision_frames: 3              # 连续几帧命中才判完成，防抖
+    vision_poll_ms: 250           # 读视觉缓存的节奏
   # 网页版灵巧手猜拳（linker-bot/dexterous-hand-rps 本地化）
   web_rps:
     enabled: true

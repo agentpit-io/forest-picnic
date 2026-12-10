@@ -5,12 +5,16 @@
 1. 先在窗口里真检测一次手（挥手 → 回休息位），不通过就提示拔电源、
    等 5 秒再插上，点【重新检测】；
 2. 检测通过后点「跟我击掌！」，下发 H09：团团张开手掌、四指慢慢招呼；
-3. 桥接上报真实触觉（阈值 30 / 至少 2 根手指 / 连续 2 帧）才算成功，
-   成功播 5 秒低音量掌声，然后回到总目录；
-4. 10 秒没碰到的，不判失败，只说「没关系，我们也可以点图片」，
+3. 完成判定有两个通道，任一成立就算击掌：
+   - 掌上触觉：桥接上报真实触觉（阈值 30 / 至少 2 根手指 / 连续 2 帧）；
+   - 摄像头：共享视觉运行时在镜头里连续几帧看到张开的手掌，
+     或手明显靠近（near / very_near）。
+4. 成功后播 5 秒低音量掌声，然后回到总目录；
+5. 10 秒没碰到的，不判失败，只说「没关系，我们也可以点图片」，
    孩子可以点屏幕上的手掌完成虚拟击掌。
 
-手部没接（演示/测试）时走屏幕虚拟击掌，日志如实记录，不伪造触觉数据。
+手部触觉没通过时，只要摄像头可用仍可走视觉通道；手部整体没接
+（演示/测试）时才走屏幕虚拟击掌。日志如实记录，不伪造触觉数据。
 """
 from __future__ import annotations
 
@@ -278,6 +282,16 @@ class HighFiveController:
         self._invite_timer.setSingleShot(True)
         self._invite_timer.timeout.connect(self._on_invite_timeout)
 
+        # 视觉通道：只读共享运行时的采样缓存，不自己抓帧、不另起线程。
+        self._vision_timer = QTimer(self.window)
+        self._vision_timer.setInterval(int(cfg_get(
+            self.cfg, "reward_games.high_five.vision_poll_ms", 250)))
+        self._vision_timer.timeout.connect(self._poll_vision)
+        self._vision_hits = 0
+        self._vision_active = False
+        # 触觉检测没通过时置真：邀请走视觉判定，不派发 H09、不依赖手部回执。
+        self._vision_only = False
+
         self.window.invite_requested.connect(self.invite)
         self.window.retest_requested.connect(self.start_check)
         self.window.virtual_requested.connect(self.virtual_touch)
@@ -312,6 +326,8 @@ class HighFiveController:
         self.invited = False
         self._success_done = False
         self._invite_timer.stop()
+        self._stop_vision_watch()
+        self._vision_only = False
         self.virtual_mode = False
         self.window.hide_palm()
         self.window.set_invite_enabled(False)
@@ -356,8 +372,17 @@ class HighFiveController:
             self.window.hide_palm()
         else:
             self.window.set_status("检测未通过", "error")
-            self.window.set_detail("\n".join(lines))
+            text = "\n".join(lines)
             self.window.set_retest_enabled(True)
+            if self._vision_available():
+                # 触觉坏了不代表玩不了：摄像头还在就给孩子留视觉通道。
+                self._vision_only = True
+                text += "\n也可以把手掌伸到右上角镜头前面，团团看到就算击掌。"
+                self.window.set_invite_text("把手伸到镜头前试试")
+                self.window.set_invite_enabled(True)
+            else:
+                self.window.set_invite_enabled(False)
+            self.window.set_detail(text)
             self.window.show_palm("手还没准备好，也可以点这里击掌")
 
     # ------------------------------------------------------------ 手部
@@ -408,6 +433,20 @@ class HighFiveController:
             self.window.set_detail("")
             self.events.log("highfive_invite", mode="virtual")
             return
+        if self._vision_only:
+            # 触觉检测没通过：只靠摄像头判定，不动手、不等手部回执。
+            self.invited = True
+            self.window.set_invite_enabled(False)
+            self.window.set_status("把手掌伸到镜头前面")
+            self.window.set_detail("团团在镜头里看着你，看到张开的小手就算击掌。")
+            self.events.log("highfive_invite", mode="vision_only")
+            self._start_vision_watch()
+            if not self._vision_active:
+                self._fallback("摄像头没有准备好，我们用图片击掌吧",
+                               "highfive_vision_unavailable")
+                return
+            self._start_invite_timeout()
+            return
         if self.worker is None or self.hand is None:
             self._start_worker()
         if self.worker is None or self.hand is None:
@@ -424,9 +463,91 @@ class HighFiveController:
             self._fallback("手暂时没准备好，我们用图片击掌吧",
                            "highfive_dispatch_failed")
             return
+        # 两个通道并行：触觉先到算触觉，摄像头先看到算视觉。
+        self._start_vision_watch()
+        self._start_invite_timeout()
+
+    def _start_invite_timeout(self) -> None:
         timeout_ms = int(cfg_get(
             self.cfg, "reward_games.high_five.invite_timeout_ms", 10000))
         self._invite_timer.start(max(3000, timeout_ms + 3000))
+
+    # ------------------------------------------------------------ 视觉通道
+    def _vision_cfg(self) -> dict:
+        return ((self.cfg.get("reward_games", {}) or {}).get("high_five", {})
+                or {})
+
+    def _vision_available(self) -> bool:
+        """共享视觉运行时是否可用来做完成判定（开关 + 摄像头）。"""
+        runtime = self.hand_runtime
+        if runtime is None:
+            return False
+        if not bool(self._vision_cfg().get("vision_enabled", True)):
+            return False
+        return bool(getattr(runtime, "enabled", False))
+
+    def _start_vision_watch(self) -> None:
+        if self._vision_active or self.finished:
+            return
+        if not self._vision_available():
+            return
+        try:
+            # 先关再开，让规则引擎清掉上一阶段的旧手势，避免误判。
+            self.hand_runtime.set_stage("REWARD_HIGHFIVE", False)
+            self.hand_runtime.set_stage("REWARD_HIGHFIVE", True)
+        except Exception:
+            return
+        self._vision_hits = 0
+        self._vision_active = True
+        self._vision_timer.start()
+        self.events.log(
+            "highfive_vision_watch", result="start",
+            poll_ms=self._vision_timer.interval(),
+            need_frames=max(1, int(self._vision_cfg().get(
+                "vision_frames", 3))))
+
+    def _stop_vision_watch(self) -> None:
+        self._vision_timer.stop()
+        self._vision_hits = 0
+        if not self._vision_active:
+            return
+        self._vision_active = False
+        try:
+            # 窗口还开着（例如超时后可以点图片），把采样还给目录预览。
+            self.hand_runtime.set_stage("PREVIEW", True)
+        except Exception:
+            pass
+        self.events.log("highfive_vision_watch", result="stop")
+
+    def _poll_vision(self) -> None:
+        """只读运行时缓存：连续几帧看到张开的手或手明显靠近就算击掌。"""
+        if self.finished or self._success_done or not self.invited:
+            return
+        runtime = self.hand_runtime
+        if runtime is None:
+            return
+        try:
+            state = runtime.poll()
+        except Exception:
+            return
+        if state is None or not bool(getattr(state, "available", False)):
+            self._vision_hits = 0
+            return
+        seen = bool(getattr(state, "seen", False))
+        gesture = str(getattr(state, "gesture", "") or "unknown")
+        proximity = str(getattr(state, "proximity", "") or "unknown")
+        near = proximity in ("near", "very_near")
+        if not (seen and (gesture == "open_palm" or near)):
+            self._vision_hits = 0
+            return
+        self._vision_hits += 1
+        need = max(1, int(self._vision_cfg().get("vision_frames", 3)))
+        if self._vision_hits < need:
+            return
+        self.events.log("highfive_vision_detected", gesture=gesture,
+                        proximity=proximity, frames=self._vision_hits)
+        self._success({"vision": True, "gesture": gesture,
+                       "proximity": proximity})
 
     def _on_touch(self, payload: Any) -> None:
         if self.finished or not self.invited:
@@ -457,6 +578,7 @@ class HighFiveController:
         if self.finished or not self.invited:
             return
         self._invite_timer.stop()
+        self._stop_vision_watch()
         self.invited = False
         self.events.log("highfive_timeout", stage="REWARD_HIGHFIVE")
         self.window.set_status("没关系，我们也可以点图片")
@@ -466,6 +588,7 @@ class HighFiveController:
 
     def _fallback(self, text: str, reason: str) -> None:
         self._invite_timer.stop()
+        self._stop_vision_watch()
         self.invited = False
         self.events.log(reason, stage="REWARD_HIGHFIVE")
         self.window.set_status(text, "warn")
@@ -485,9 +608,12 @@ class HighFiveController:
             return
         self._success_done = True
         self._invite_timer.stop()
+        self._stop_vision_watch()
         fingers = payload.get("fingers")
         if payload.get("virtual"):
             self.window.set_status("击掌成功！")
+        elif payload.get("vision"):
+            self.window.set_status("击掌成功！团团看到你的小手啦")
         elif fingers:
             self.window.set_status(f"击掌成功！{fingers} 根手指碰到了团团")
         else:
@@ -522,6 +648,7 @@ class HighFiveController:
         self.finished = True
         self._poll_timer.stop()
         self._invite_timer.stop()
+        self._stop_vision_watch()
         try:
             self.applause.stop()
         except Exception:
@@ -547,6 +674,7 @@ class HighFiveController:
     def shutdown(self) -> None:
         self._poll_timer.stop()
         self._invite_timer.stop()
+        self._stop_vision_watch()
         try:
             self.applause.close()
         except Exception:
