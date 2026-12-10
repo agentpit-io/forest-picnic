@@ -232,6 +232,53 @@ class WebRpsRewardApp:
         except Exception:
             pass
 
+    def dispose(self) -> None:
+        """彻底释放窗口与网页引擎。
+
+        只 close 不回收时，window → controller.close_callback → controller.app
+        会形成循环引用，QWebEngineView/Page 也一直活着；每打开一次就留下
+        一个渲染进程（实测累积 7 个，伴随 null texture 报错）。
+        """
+        self.shutdown()
+        controller = self.controller
+        window = self.window
+        if controller is not None:
+            # 断开 controller 与窗口/主流程的互相引用。
+            try:
+                controller.on_finished = None
+                controller.window = None
+                controller.app = None
+                controller.events = None
+                controller.server = None
+            except Exception:
+                pass
+        if window is not None:
+            try:
+                window.close_callback = None
+            except Exception:
+                pass
+            try:
+                window.closed.disconnect()
+            except Exception:
+                pass
+            # 先删 page 再删 view，让 QtWebEngine 释放渲染进程。
+            try:
+                page = getattr(window, "page", None)
+                if page is not None:
+                    page.deleteLater()
+            except Exception:
+                pass
+            try:
+                view = getattr(window, "view", None)
+                if view is not None:
+                    view.deleteLater()
+            except Exception:
+                pass
+            try:
+                window.deleteLater()
+            except Exception:
+                pass
+
 
 def build_reward_web_rps(config_path: Optional[str] = None,
                          config: Optional[dict] = None,

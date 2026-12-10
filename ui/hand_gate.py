@@ -53,6 +53,9 @@ class HandGateDialog(QDialog):
         self._result: Optional["tuple[bool, list[str]]"] = None
         self._lock = threading.Lock()
         self.passed = False
+        # 检测没通过时，用户仍可点【不检测，直接继续】进关：
+        # 手部相关的互动会自动降级，但绝不把人锁死在弹窗里。
+        self.skipped = False
         # 由外部（自动化测试/验收）设置时，结果出来先截图再继续
         self.shot_after_ms = 0
         self.shot_path = ""
@@ -117,8 +120,10 @@ class HandGateDialog(QDialog):
         with self._lock:
             self._result = None
         self.passed = False
+        self.skipped = False
         self._auto_timer.stop()
         self.retry.setEnabled(False)
+        self.go.setText("继续")
         self.go.setEnabled(False)
         self.status.setText("正在检测…")
         self.status.setStyleSheet("font-size:24px;font-weight:600;color:#333;")
@@ -156,6 +161,7 @@ class HandGateDialog(QDialog):
             self.status.setStyleSheet(
                 "font-size:24px;font-weight:700;color:#1a7f37;")
             self.hint.setText("手已响应，可以开始。")
+            self.go.setText("继续")
             self.go.setEnabled(True)
             if self._auto_continue_ms > 0:
                 self._auto_timer.start(self._auto_continue_ms)
@@ -164,7 +170,10 @@ class HandGateDialog(QDialog):
             self.status.setText("检测未通过")
             self.status.setStyleSheet(
                 "font-size:24px;font-weight:700;color:#c62828;")
-            self.hint.setText(UNPLUG_HINT)
+            self.hint.setText(UNPLUG_HINT + "也可以点下面的按钮先跳过手部检测。")
+            # 给一个明确出口：手没回应也能继续玩，只是手部互动降级。
+            self.go.setText("不检测，直接继续")
+            self.go.setEnabled(True)
         self._log("hand_gate", stage=self.stage_no,
                   result="passed" if ok else "failed",
                   lines=lines[-3:])
@@ -173,14 +182,24 @@ class HandGateDialog(QDialog):
     def _accept_checked(self) -> None:
         if self.passed:
             self.accept()
+            return
+        # 检测已结束且未通过：这是用户主动选择的跳过。
+        if not self._running and self._result is not None:
+            self.skipped = True
+            self._log("hand_gate_bypass", stage=self.stage_no)
+            self.accept()
 
-    # ----- 不让关窗绕过 ---------------------------------------------
+    # ----- 检测中不让关窗；检测结束后允许退出 -------------------------
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt 命名)
-        event.ignore()
+        if self._running:
+            event.ignore()
+            return
+        event.accept()
 
     def reject(self) -> None:
-        if self.passed:
-            super().accept()
+        if self._running:
+            return
+        super().reject()
 
     def _shot(self) -> None:
         if not self.shot_path:
@@ -220,4 +239,4 @@ def run_hand_gate(stage_no: int, config: Optional[dict] = None,
     dlg = HandGateDialog(stage_no, check, parent=parent,
                          auto_continue_ms=auto_continue_ms, events=events)
     dlg.exec()
-    return dlg.passed
+    return bool(dlg.passed or dlg.skipped)

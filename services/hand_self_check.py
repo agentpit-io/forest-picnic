@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import time
 from typing import Any, Optional
 
 from hand_client import HandClient
@@ -64,7 +65,10 @@ def run_self_check(url: str,
             if index == 0:
                 # 动作期间总线被占，最容易出现“回执照收、手却掉线”，
                 # 必须再要一次真实应答证据。
-                ok, reason = _check_health(client, lines, after_action=True)
+                # 动作刚做完时手可能还在收尾，反馈帧会晚到一两秒；
+                # 给它一个短暂缓冲，等真正的新帧再判，避免误报“没回传”。
+                ok, reason = _check_health(client, lines, after_action=True,
+                                           wait_s=5.0)
                 if not ok:
                     return False, lines
 
@@ -86,16 +90,26 @@ def run_self_check(url: str,
 
 
 def _check_health(client: Any, lines: list[str],
-                  after_action: bool = False) -> tuple[bool, str]:
-    """读 ping 健康；healthy 与 CAN 收帧新鲜度都必须是真。"""
-    health = client.ping()
-    detail = health.get("detail") or {}
-    healthy = bool(health.get("data_healthy", False))
-    rx_ok = detail.get("rx_ok")
+                  after_action: bool = False,
+                  wait_s: float = 0.0) -> tuple[bool, str]:
+    """读 ping 健康；healthy 与 CAN 收帧新鲜度都必须是真。
+
+    wait_s > 0 时最多等这么久，期间反复 ping，只要拿到一次
+    “healthy + 新帧”就通过；全部失败才按最后一次结果报错。
+    """
     where = "动作后" if after_action else ""
-    if healthy and rx_ok is True:
-        lines.append(f"手部传感器{where}：正常")
-        return True, ""
+    deadline = time.monotonic() + max(0.0, float(wait_s))
+    while True:
+        health = client.ping()
+        detail = health.get("detail") or {}
+        healthy = bool(health.get("data_healthy", False))
+        rx_ok = detail.get("rx_ok")
+        if healthy and rx_ok is True:
+            lines.append(f"手部传感器{where}：正常")
+            return True, ""
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.3)
 
     if rx_ok is False:
         age = detail.get("rx_age_ms")

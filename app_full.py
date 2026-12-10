@@ -26,7 +26,7 @@ from typing import Any, Callable, Dict, Optional
 if any(flag in sys.argv for flag in ("--selftest", "--screenshot")):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
 from app import build_stage1
@@ -170,6 +170,17 @@ class FullGameApp:
 
     def _hide_directory(self) -> None:
         if self.directory is not None:
+            # macOS 上隐藏一个仍处于原生全屏 Space 的窗口，会让随后打开的
+            # 奖励窗口落在另一个 Space 且拿不到焦点（用户看就是「没反应」）。
+            # 先退出原生全屏再隐藏，奖励窗口才能出现在眼前。
+            try:
+                state = self.directory.windowState()
+                if state & Qt.WindowState.WindowFullScreen:
+                    self.directory.setWindowState(
+                        state & ~Qt.WindowState.WindowFullScreen)
+                    self.directory.showNormal()
+            except Exception:
+                pass
             try:
                 self.directory.hide()
             except Exception:
@@ -439,9 +450,10 @@ class FullGameApp:
                     window.setMaximumWidth(16777215)
                 except Exception:
                     pass
-                window.showFullScreen()
+                self._present_reward_window(window)
             else:
                 window.show()
+                self._raise_reward_window(window)
             reward.controller.start()
         except Exception:
             self.reward_ctx = None
@@ -455,6 +467,48 @@ class FullGameApp:
         # 防止 _check 重复触发。
         self.in_directory = False
         return True
+
+    def _present_reward_window(self, window) -> None:
+        """把奖励窗口真正摆到用户眼前。
+
+        macOS 原生全屏会给窗口单独分配一个 Space：目录窗口还占着全屏
+        Space 时，奖励窗口常常只拿到 WindowMaximized、active=False，
+        屏幕仍停在旧画面，看起来就是「窗口没启动 / 闪退」。
+        这里改用铺满可用屏幕的普通窗口，并在加载完成与延时后重复置前。
+        """
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            try:
+                window.setGeometry(screen.availableGeometry())
+            except Exception:
+                pass
+        try:
+            window.show()
+        except Exception:
+            try:
+                window.showMaximized()
+            except Exception:
+                pass
+        self._raise_reward_window(window)
+        try:
+            window.view.loadFinished.connect(
+                lambda _ok: self._raise_reward_window(window))
+        except Exception:
+            pass
+        QTimer.singleShot(300, lambda: self._raise_reward_window(window))
+        QTimer.singleShot(1200, lambda: self._raise_reward_window(window))
+
+    @staticmethod
+    def _raise_reward_window(window) -> None:
+        try:
+            window.raise_()
+            window.activateWindow()
+        except Exception:
+            pass
+        try:
+            QApplication.setActiveWindow(window)
+        except Exception:
+            pass
 
     def _on_reward_finished(self, reason: str) -> None:
         """奖励结束/跳过/停止/关窗后回到目录或继续原流程（幂等）。"""
@@ -472,6 +526,14 @@ class FullGameApp:
                 reward.window.close()
             except Exception:
                 pass
+            # 彻底释放窗口与网页引擎。只 close 不回收会让每次打开都留下
+            # 一个 QWebEngine 渲染进程（实测累积 7 个，输出 null texture）。
+            dispose = getattr(reward, "dispose", None)
+            if callable(dispose):
+                try:
+                    dispose()
+                except Exception:
+                    pass
         if from_directory:
             self._show_directory_completed()
         else:
