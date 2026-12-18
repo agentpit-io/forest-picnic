@@ -1,0 +1,13 @@
+[2026-12-09 21:45:30 CST] DISPATCH: 阶段一开发任务已派发，等待 M0
+[2026-12-09 21:48:35 CST] M0 START: 拆包 core/stages/ui/services，保留旧原型为 legacy_app
+[2026-12-09 21:55:00 CST] M0 DONE: offscreen 启动成功; core/stages/ui/services 拆分完成; prompt_id 表/事件 schema 建好; 骨架测试 37/37; 截图 logs/stage1_skeleton.png
+[2026-12-09 22:00:00 CST] M1 DONE: 四图卡/完整状态机/8秒轻提示一次/阶段二占位; 状态机+控制器+UI 测试全绿; 四张截图 docs/screenshots/
+[2026-12-09 22:03:00 CST] M2 DONE: prompt 驱动 TTS, 字幕先行; 固定团团声线/本地资产/缓存/silent 降级; 休息 1 秒内静音; 无凭据路径通过
+[2026-12-09 22:05:00 CST] M3 DONE: H01/H08 白名单 + 动作前屏幕提示 + 2秒超时 + busy 重试 + 断桥静默; 假桥接 H01 accepted, 休息 stop 约 3ms; 日志含动作 ID/结果
+[2026-12-09 22:06:00 CST] M4 DONE: 按键说话词表 + 高/中/低置信度回退 + 停止/休息优先 + 麦克风半双工; 无麦克风/无凭据图卡全过
+[2026-12-09 22:07:00 CST] M5 DONE: 日志查看/清空 + 隐私审计; README/真机清单/测试报告; tests 162/162; acceptance 3/3; 截图四张齐全
+[2026-12-09 22:12:00 CST] STAGE1 DELIVERED: 阶段一交付完成；主提交 a965868（M5 文档与交付，含 M0–M5 里程碑）；tests 162/162；acceptance 3/3；截图 docs/screenshots/；后续最终文档提交见 git log
+[2026-12-09 23:20:00 CST] STAGE2 DISPATCH: 第二幕「表达自己：野餐篮里放什么」开发启动，阶段一保持不变
+[2026-12-09 23:20:30 CST] STAGE2 M1 DONE: app_stage2.py/config_stage2.yaml/core prompts+state machine/stages/stage2/ui 窗口与野餐篮场景; 首屏三卡+固定沟通栏; 苹果/香蕉→篮子→继续选/够了/换一个→转场占位; 先不放/不要/帮助(H05)/休息/停止; 语音先图卡确认; H02/H04 只记 hand_unavailable; events 新增 stage2_*
+[2026-12-09 23:21:00 CST] STAGE2 M2 DONE: services/vision_stage2.py 摄像头 ROI 识别（默认关闭, ONEAPI_API_KEY, 高/中置信度图卡确认, 低置信度/失败回退, 连续失败停用）; 单测覆盖解析/分档/降级/隐私
+[2026-12-09 23:21:30 CST] STAGE2 DELIVERED: tests 232/232 全绿（阶段一 164 + 第二幕 68）; acceptance_stage2 3/3 PASS; 截图 docs/screenshots/stage2_basket|added|help.png; 文档 STAGE2_PLAN/STAGE2_DELIVERY
